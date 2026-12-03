@@ -5,7 +5,5 @@ import "modules"
 ShellRoot {
     id: root
 
-    Background {
-        BackgroundConfig {  index: 2 }
-    }
+    Background { BackgroundConfig {} }
 }
