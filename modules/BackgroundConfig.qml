@@ -12,7 +12,7 @@ Item {
         Component {
             BackgroundParallax {
                 scaleFactor: 1.07
-                shiftWidth: 16.5
+                shiftWidth: 21
                 animationDuration: 650
 
                 BackgroundLiveWallpaper {
