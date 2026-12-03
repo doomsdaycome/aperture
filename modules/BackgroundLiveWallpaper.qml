@@ -1,58 +1,56 @@
 import QtQuick
 import QtMultimedia
+import Quickshell
 
-Item {
+BackgroundSurface {
     id: root
 
-    property string path: ""
-    property string fit: "cover"
-    property real offsetX: 0
-    property real offsetY: 0
     property bool loop: true
 
-    anchors.fill: parent
+    // Set to false to pause decoding and keep the current frame on screen.
+    property bool active: true
 
-    readonly property real sx: video.sourceRect.width > 0 ? width / video.sourceRect.width : 1
-    readonly property real sy: video.sourceRect.height > 0 ? height / video.sourceRect.height : 1
+    // The concrete window type is not known here.
+    // qmllint disable missing-property
+    readonly property bool windowVisible: QsWindow.window ? QsWindow.window.visible : true
+    // qmllint enable missing-property
+    readonly property bool shouldPlay: active && windowVisible && path.length > 0
 
-    readonly property real uniform: {
-        switch (fit) {
-        case "contain": 
-            return Math.min(sx, sy)
+    sourceWidth: video.sourceRect.width
+    sourceHeight: video.sourceRect.height
 
-        case "fit_width": 
-            return sx
+    onShouldPlayChanged: syncPlayback()
 
-        case "fit_height": 
-            return sy
-
-        case "original": 
-            return 1
-
-        default: 
-            return Math.max(sx, sy)
-        }
+    function syncPlayback() {
+        if (shouldPlay)
+            player.play();
+        else
+            player.pause();
     }
 
     MediaPlayer {
         id: player
 
-        source: root.path.startsWith("/") ? "file://" + root.path : root.path
+        source: root.resolvedSource
         videoOutput: video
         loops: root.loop ? MediaPlayer.Infinite : 1
 
-        Component.onCompleted: play()
+        onSourceChanged: root.syncPlayback()
+
+        onErrorOccurred: function (error, errorString) {
+            console.warn("[aperture] video wallpaper error (" + error + "): " + errorString + " [" + root.path + "]");
+        }
     }
 
     VideoOutput {
         id: video
 
         fillMode: VideoOutput.Stretch
-
         x: root.offsetX
         y: root.offsetY
-
-        width: video.sourceRect.width * (root.fit === "stretch" ? root.sx : root.uniform)
-        height: video.sourceRect.height * (root.fit === "stretch" ? root.sy : root.uniform)
+        width: root.contentWidth
+        height: root.contentHeight
     }
+
+    Component.onCompleted: syncPlayback()
 }

@@ -1,23 +1,14 @@
 import QtQuick
+import "utils/WallpaperUtils.js" as WallpaperUtils
 
 Item {
     id: root
 
+    anchors.fill: parent
+
     property int index: 0
 
     property list<Component> wallpapers: [
-        Component {
-            BackgroundWallpaper {
-                path: "/home/jacobkolinski/Pictures/Wallpapers/GKaTN4hboAAtMbu.png"
-                fit: "cover"
-            }
-        },
-        Component {
-            BackgroundWallpaper {
-                path: "/home/jacobkolinski/Downloads/d3d680430b6d9bd0341eab801bf02443513625460.jpg"
-                fit: "cover"
-            }
-        },
         Component {
             BackgroundParallax {
                 scaleFactor: 1.07
@@ -25,15 +16,31 @@ Item {
                 animationDuration: 650
 
                 BackgroundLiveWallpaper {
-                    path: "/home/jacobkolinski/Videos/Live Wallpapers/爱弥斯雨天窗外-预合成 6-0000647.mp4"
+                    path: "/home/jacobkolinski/Videos/Wallpapers/爱弥斯雨天窗外-预合成 6-0000647.mp4"
                     fit: "cover"
                 }
             }
         }
     ]
 
+    readonly property int effectiveIndex: WallpaperUtils.clampIndex(index, wallpapers.length)
+
+    Component.onCompleted: validateSelection()
+    onIndexChanged: validateSelection()
+    onWallpapersChanged: validateSelection()
+
+    function validateSelection() {
+        if (wallpapers.length === 0) {
+            console.warn("[aperture] BackgroundConfig.wallpapers is empty; no wallpaper will be shown");
+            return;
+        }
+
+        if (index < 0 || index >= wallpapers.length)
+            console.warn("[aperture] BackgroundConfig.index " + index + " is out of range; using " + effectiveIndex);
+    }
+
     Loader {
         anchors.fill: parent
-        sourceComponent: root.wallpapers[root.index]
+        sourceComponent: root.effectiveIndex >= 0 ? root.wallpapers[root.effectiveIndex] : null
     }
 }
