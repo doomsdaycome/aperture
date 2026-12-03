@@ -18,8 +18,6 @@ BackgroundSurface {
         asynchronous: true
         smooth: true
 
-        // Wallpaper-sized pixmaps should not linger in the shared image cache
-        // after switching to another wallpaper.
         cache: false
 
         onStatusChanged: {

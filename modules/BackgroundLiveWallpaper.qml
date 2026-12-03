@@ -7,13 +7,9 @@ BackgroundSurface {
 
     property bool loop: true
 
-    // Set to false to pause decoding and keep the current frame on screen.
     property bool active: true
 
-    // The concrete window type is not known here.
-    // qmllint disable missing-property
     readonly property bool windowVisible: QsWindow.window ? QsWindow.window.visible : true
-    // qmllint enable missing-property
     readonly property bool shouldPlay: active && windowVisible && path.length > 0
 
     sourceWidth: video.sourceRect.width

@@ -18,14 +18,11 @@ Item {
 
     anchors.fill: parent
 
-    // qmllint disable unqualified missing-property
     readonly property var monitor: QsWindow.window ? Hyprland.monitorFor(QsWindow.window.screen) : null
-    // qmllint enable unqualified missing-property
     readonly property int currentId: monitor?.activeWorkspace?.id ?? 1
 
     property int workspaceId: 1
 
-    // Used to apply the first workspace value without animating it on startup.
     property bool initialized: false
 
     readonly property int index: WallpaperUtils.workspaceIndex(workspaceId, workspaceLimit)
@@ -48,8 +45,6 @@ Item {
 
         workspaceId = currentId;
 
-        // The first update jumps to the active workspace instead of sliding
-        // in from workspace 1 while the wallpaper is still loading.
         initialized = true;
     }
 
