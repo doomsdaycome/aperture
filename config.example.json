@@ -1,0 +1,34 @@
+{
+    "$schema": "./config.schema.json",
+    "wallpaper": {
+        "layers": [
+            {
+                "path": "~/Pictures/wallpapers/background.jpg",
+                "fit": "cover",
+                "scale": 1.1,
+                "parallax": true,
+                "offset": {
+                    "x": 0,
+                    "y": 0
+                }
+            },
+            {
+                "path": "~/Pictures/wallpapers/overlay.png",
+                "fit": "contain",
+                "scale": 1,
+                "parallax": false,
+                "offset": {
+                    "x": 0,
+                    "y": 0
+                }
+            }
+        ]
+    },
+    "system": {
+        "maxWorkspace": 10,
+        "maxWorkspaceGroup": 2,
+        "animated": true,
+        "animationDuration": 700,
+        "animationEasing": "OutCubic"
+    }
+}

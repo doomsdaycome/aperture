@@ -9,7 +9,9 @@ Scope {
 
     property var screenNames: []
     property color color: "black"
-    default property Component content
+    default property Component content: Component {
+        BackgroundConfig {}
+    }
 
     Variants {
         model: root.screenNames.length > 0 ? Quickshell.screens.filter(s => root.screenNames.includes(s.name)) : Quickshell.screens

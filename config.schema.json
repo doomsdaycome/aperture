@@ -1,0 +1,216 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Aperture background configuration",
+    "description": "Configuration for the Aperture wallpaper background. Copy config.example.json to config.json and edit the copy. Every property is optional; omitted properties use the documented default.",
+    "type": "object",
+    "additionalProperties": false,
+    "$defs": {
+        "offset": {
+            "type": "object",
+            "description": "Final image translation in viewport pixels, applied after fitting, scaling and parallax have been calculated. Positive x moves the image right and positive y moves it down; values may be negative. Omitted or zero keeps the image centered (before parallax).",
+            "additionalProperties": false,
+            "default": {
+                "x": 0,
+                "y": 0
+            },
+            "properties": {
+                "x": {
+                    "type": "number",
+                    "description": "Horizontal translation in viewport pixels. Positive values move the image right.",
+                    "default": 0
+                },
+                "y": {
+                    "type": "number",
+                    "description": "Vertical translation in viewport pixels. Positive values move the image down.",
+                    "default": 0
+                }
+            }
+        },
+        "layer": {
+            "type": "object",
+            "description": "One independently rendered wallpaper layer. Omitted properties use the layer defaults.",
+            "additionalProperties": false,
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Image or video file. Accepts an absolute path, a path starting with ~, a file:// URL, or a path relative to the configuration. Video files are detected from their extension. An empty path skips rendering this layer.",
+                    "default": ""
+                },
+                "fit": {
+                    "type": "string",
+                    "description": "How the layer source is fitted into the screen before scale is applied.",
+                    "enum": [
+                        "cover",
+                        "contain",
+                        "fit_width",
+                        "fit_height",
+                        "original",
+                        "stretch"
+                    ],
+                    "default": "cover"
+                },
+                "scale": {
+                    "type": "number",
+                    "description": "Rendering scale applied to the fitted image. Values above 1 enlarge the image and create (or increase) overflow beyond the screen. Scale only controls image size; use parallax to control movement.",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "default": 1
+                },
+                "parallax": {
+                    "type": "boolean",
+                    "description": "Enable parallax movement for this layer independently of its scale. Movement is limited to the part of the rendered image that overflows the screen, so an image that fits inside the screen stays centered.",
+                    "default": true
+                },
+                "offset": {
+                    "$ref": "#/$defs/offset"
+                },
+                "loop": {
+                    "type": "boolean",
+                    "description": "Loop a video layer continuously.",
+                    "default": true
+                },
+                "active": {
+                    "type": "boolean",
+                    "description": "Allow a video layer to play. When false the layer stays paused.",
+                    "default": true
+                }
+            }
+        }
+    },
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "description": "Optional reference to this schema so editors can provide validation and autocompletion."
+        },
+        "wallpaper": {
+            "type": "object",
+            "description": "Settings that describe how the wallpaper is rendered. Use layers for multiple images, or the top-level layer properties for a single legacy layer.",
+            "additionalProperties": false,
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Single-layer wallpaper file. Accepts the same paths as layer.path. Used when layers is omitted or empty.",
+                    "default": ""
+                },
+                "fit": {
+                    "type": "string",
+                    "description": "How the single-layer wallpaper is fitted into the screen. Used when layers is omitted or empty.",
+                    "enum": [
+                        "cover",
+                        "contain",
+                        "fit_width",
+                        "fit_height",
+                        "original",
+                        "stretch"
+                    ],
+                    "default": "cover"
+                },
+                "scale": {
+                    "type": "number",
+                    "description": "Rendering scale for the single-layer wallpaper. Scale only controls image size; use parallax to control movement. Used when layers is omitted or empty.",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "default": 1
+                },
+                "parallax": {
+                    "type": "boolean",
+                    "description": "Enable parallax for the single-layer wallpaper independently of scale. Used when layers is omitted or empty.",
+                    "default": true
+                },
+                "offset": {
+                    "$ref": "#/$defs/offset",
+                    "description": "Final image translation for the single-layer wallpaper. Used when layers is omitted or empty."
+                },
+                "loop": {
+                    "type": "boolean",
+                    "description": "Loop a video wallpaper continuously. Used when layers is omitted or empty.",
+                    "default": true
+                },
+                "active": {
+                    "type": "boolean",
+                    "description": "Allow an animated wallpaper to play. When false the wallpaper stays paused. Used when layers is omitted or empty.",
+                    "default": true
+                },
+                "layers": {
+                    "type": "array",
+                    "description": "Ordered list of layers rendered from background (first) to foreground (last). When this array is non-empty, it replaces the top-level single-layer settings above. When omitted or empty, the top-level settings describe one layer for backward compatibility.",
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/layer"
+                    }
+                }
+            }
+        },
+        "system": {
+            "type": "object",
+            "description": "Application-wide behaviour that is shared by every wallpaper.",
+            "additionalProperties": false,
+            "properties": {
+                "maxWorkspace": {
+                    "type": "integer",
+                    "description": "Number of horizontal workspaces in each workspace group. Set to 1 to disable horizontal parallax (layers stay horizontally centered).",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 10
+                },
+                "maxWorkspaceGroup": {
+                    "type": "integer",
+                    "description": "Number of vertical workspace groups (rows). Set to 1 to disable vertical parallax (layers stay vertically centered).",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 1
+                },
+                "animated": {
+                    "type": "boolean",
+                    "description": "Animate the parallax movement between workspaces.",
+                    "default": true
+                },
+                "animationDuration": {
+                    "type": "integer",
+                    "description": "Parallax animation duration in milliseconds.",
+                    "minimum": 0,
+                    "maximum": 10000,
+                    "default": 700
+                },
+                "animationEasing": {
+                    "type": "string",
+                    "description": "Easing curve used for the parallax animation.",
+                    "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InOutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutCubic",
+                        "InQuart",
+                        "OutQuart",
+                        "InOutQuart",
+                        "InQuint",
+                        "OutQuint",
+                        "InOutQuint",
+                        "InSine",
+                        "OutSine",
+                        "InOutSine",
+                        "InExpo",
+                        "OutExpo",
+                        "InOutExpo",
+                        "InCirc",
+                        "OutCirc",
+                        "InOutCirc",
+                        "InElastic",
+                        "OutElastic",
+                        "InOutElastic",
+                        "InBack",
+                        "OutBack",
+                        "InOutBack",
+                        "InBounce",
+                        "OutBounce",
+                        "InOutBounce"
+                    ],
+                    "default": "OutCubic"
+                }
+            }
+        }
+    }
+}

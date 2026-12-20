@@ -1,5 +1,11 @@
 import QtQuick
 
+/*
+ * Static image wallpaper.
+ *
+ * The image is positioned and sized from the shared surface geometry so fit,
+ * scale, parallax and offset behave identically to video layers.
+ */
 BackgroundSurface {
     id: root
 
@@ -10,10 +16,11 @@ BackgroundSurface {
         id: image
 
         source: root.resolvedSource
-        x: root.offsetX
-        y: root.offsetY
+        x: root.contentX
+        y: root.contentY
         width: root.contentWidth
         height: root.contentHeight
+        fillMode: Image.Stretch
 
         asynchronous: true
         smooth: true

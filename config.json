@@ -1,0 +1,23 @@
+{
+    "$schema": "./config.schema.json",
+    "wallpaper": {
+        "path": "~/Videos/Wallpapers/爱弥斯雨天窗外-预合成 6-0000647.mp4",
+        "fit": "cover",
+        "scale": 1.1,
+        "parallax": true,
+        "offset": {
+            "x": 0,
+            "y": 0
+        },
+        "loop": true,
+        "active": true,
+        "layers": []
+    },
+    "system": {
+        "maxWorkspace": 10,
+        "maxWorkspaceGroup": 2,
+        "animated": true,
+        "animationDuration": 700,
+        "animationEasing": "OutCubic"
+    }
+}
