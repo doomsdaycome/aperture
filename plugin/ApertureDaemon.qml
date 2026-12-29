@@ -4,19 +4,19 @@ import Quickshell.Io
 import qs.Services
 import qs.Modules.Plugins
 import "modules"
-import "modules/utils/UtilsBackground.js" as Utils
+import "modules/ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * DMS daemon surface for Aperture.
  *
  * The daemon reads the plugin's DMS settings, validates them through the same
- * UtilsBackground.js parser used by the original Quickshell app, and passes the
- * resulting configuration to Background.qml, which owns the full-screen
+ * ApertureConfiguration.js parser used by the original Quickshell app, and passes the
+ * resulting configuration to ApertureBackground.qml, which owns the full-screen
  * wlr-layer-shell surface for each monitor.
  *
- * On first enable, an existing legacy config.json next to this file is
+ * On first enable, an existing legacy ApertureLegacyConfiguration.json file next to this file is
  * imported into DMS plugin settings once. After that, DMS settings are the
- * source of truth; config.json is only read again when explicitly requested
+ * source of truth; ApertureLegacyConfiguration.json is only read again when explicitly requested
  * through the `importLegacy` IPC command.
  */
 PluginComponent {
@@ -24,9 +24,9 @@ PluginComponent {
 
     readonly property var log: Log.scoped("Aperture")
 
-    property var configuration: Utils.defaultConfig()
+    property var configuration: ApertureConfiguration.defaultConfig()
     property var configErrors: []
-    readonly property bool hasContent: Utils.hasWallpaperPath(configuration)
+    readonly property bool hasContent: ApertureConfiguration.hasWallpaperPath(configuration)
 
     property bool _initialized: false
     property bool _migrating: false
@@ -42,22 +42,22 @@ PluginComponent {
 
     function readSettings() {
         var data = {
-            layerCount: root.setting("layerCount", Utils.DEFAULT_LAYER_COUNT),
-            maxWorkspace: root.setting("maxWorkspace", Utils.DEFAULT_MAX_WORKSPACE),
-            maxWorkspaceGroup: root.setting("maxWorkspaceGroup", Utils.DEFAULT_MAX_WORKSPACE_GROUP),
+            layerCount: root.setting("layerCount", ApertureConfiguration.DEFAULT_LAYER_COUNT),
+            maxWorkspace: root.setting("maxWorkspace", ApertureConfiguration.DEFAULT_MAX_WORKSPACE),
+            maxWorkspaceGroup: root.setting("maxWorkspaceGroup", ApertureConfiguration.DEFAULT_MAX_WORKSPACE_GROUP),
             animated: root.setting("animated", true),
-            animationDuration: root.setting("animationDuration", Utils.DEFAULT_ANIMATION_DURATION),
-            animationEasing: root.setting("animationEasing", Utils.DEFAULT_ANIMATION_EASING)
+            animationDuration: root.setting("animationDuration", ApertureConfiguration.DEFAULT_ANIMATION_DURATION),
+            animationEasing: root.setting("animationEasing", ApertureConfiguration.DEFAULT_ANIMATION_EASING)
         };
 
-        var count = Utils.integerAtLeast(data.layerCount, 1, Utils.DEFAULT_LAYER_COUNT);
+        var count = ApertureConfiguration.integerAtLeast(data.layerCount, 1, ApertureConfiguration.DEFAULT_LAYER_COUNT);
 
         for (var i = 0; i < count; ++i) {
             var prefix = "layer_" + i + "_";
             data[prefix + "path"] = root.setting(prefix + "path", "");
-            data[prefix + "fit"] = root.setting(prefix + "fit", Utils.DEFAULT_FIT);
+            data[prefix + "fit"] = root.setting(prefix + "fit", ApertureConfiguration.DEFAULT_FIT);
             data[prefix + "scale"] = root.setting(prefix + "scale", 100);
-            data[prefix + "parallax"] = root.setting(prefix + "parallax", Utils.DEFAULT_PARALLAX);
+            data[prefix + "parallax"] = root.setting(prefix + "parallax", ApertureConfiguration.DEFAULT_PARALLAX);
             data[prefix + "offsetX"] = root.setting(prefix + "offsetX", "0");
             data[prefix + "offsetY"] = root.setting(prefix + "offsetY", "0");
             data[prefix + "loop"] = root.setting(prefix + "loop", true);
@@ -96,7 +96,7 @@ PluginComponent {
         if (!root.pluginService || !root.pluginId)
             return;
 
-        var result = Utils.settingsToConfig(root.readSettings());
+        var result = ApertureConfiguration.settingsToConfig(root.readSettings());
         root.configuration = result.config;
         root.configErrors = result.errors;
 
@@ -119,11 +119,11 @@ PluginComponent {
     }
 
     function importLegacyText(text) {
-        var result = Utils.parseConfig(text);
+        var result = ApertureConfiguration.parseConfig(text);
         for (var i = 0; i < result.errors.length; ++i)
-            root.log.warn("legacy config.json:", result.errors[i]);
+            root.log.warn("ApertureLegacyConfiguration.json:", result.errors[i]);
 
-        var settings = Utils.configToSettings(result.config);
+        var settings = ApertureConfiguration.configToSettings(result.config);
         for (var key in settings)
             root.pluginService.savePluginData(root.pluginId, key, settings[key]);
     }
@@ -136,11 +136,11 @@ PluginComponent {
         root.readLegacyConfig(function (text) {
             if (text !== null) {
                 root.importLegacyText(text);
-                root.log.info("Imported legacy config.json into Aperture plugin settings.");
+                root.log.info("Imported legacy ApertureLegacyConfiguration.json into Aperture plugin settings.");
             } else {
                 root.log.info(initial
-                    ? "No legacy config.json found; using Aperture defaults."
-                    : "No legacy config.json found; keeping current Aperture settings.");
+                    ? "No legacy ApertureLegacyConfiguration.json found; using Aperture defaults."
+                    : "No legacy ApertureLegacyConfiguration.json found; keeping current Aperture settings.");
             }
 
             root._migrating = false;
@@ -152,7 +152,7 @@ PluginComponent {
     function readLegacyConfig(callback) {
         var reader = legacyConfigReader.createObject(root, {
             callback: callback,
-            path: Utils.pathFromUrl(Qt.resolvedUrl("config.json"))
+            path: ApertureConfiguration.pathFromUrl(Qt.resolvedUrl("ApertureLegacyConfiguration.json"))
         });
         if (!reader) {
             root.log.warn("could not create the legacy config reader");
@@ -252,7 +252,7 @@ PluginComponent {
             if (root._migrating)
                 return "import already in progress";
             root.importLegacyFromDisk(false);
-            return "reading config.json";
+            return "reading ApertureLegacyConfiguration.json";
         }
 
         function status(): string {
@@ -265,7 +265,7 @@ PluginComponent {
         }
     }
 
-    Background {
+    ApertureBackground {
         configuration: root.configuration
     }
 }

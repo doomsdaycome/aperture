@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import "utils/UtilsBackground.js" as Utils
+import "ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * Creates the full-screen background surfaces for every screen.
@@ -19,11 +19,11 @@ import "utils/UtilsBackground.js" as Utils
 Scope {
     id: root
 
-    property var configuration: Utils.defaultConfig()
+    property var configuration: ApertureConfiguration.defaultConfig()
     property var screenNames: []
     property color color: "black"
 
-    readonly property bool hasContent: Utils.hasWallpaperPath(configuration)
+    readonly property bool hasContent: ApertureConfiguration.hasWallpaperPath(configuration)
     readonly property var targetScreens: hasContent
         ? (screenNames.length > 0
             ? Quickshell.screens.filter(s => screenNames.includes(s.name))
@@ -58,7 +58,7 @@ Scope {
 
             mask: emptyRegion
 
-            BackgroundConfig {
+            ApertureBackgroundConfiguration {
                 anchors.fill: parent
                 configuration: root.configuration
             }

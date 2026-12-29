@@ -1,22 +1,22 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "utils/UtilsBackground.js" as Utils
+import "ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * Renders one validated configuration for a single screen.
  *
  * The daemon component loads configuration from DMS plugin data (including a
- * one-time import of the legacy config.json file), validates it with
- * UtilsBackground.js, and passes the result here. This component is recreated
- * per screen by Background.qml and contains no file IO of its own.
+ * one-time import of the legacy ApertureLegacyConfiguration.json file), validates it with
+ * ApertureConfiguration.js, and passes the result here. This component is recreated
+ * per screen by ApertureBackground.qml and contains no file IO of its own.
  */
 Item {
     id: root
 
     anchors.fill: parent
 
-    property var configuration: Utils.defaultConfig()
+    property var configuration: ApertureConfiguration.defaultConfig()
 
     readonly property var wallpaper: configuration.wallpaper
     readonly property var system: configuration.system
@@ -24,10 +24,10 @@ Item {
 
     function easingValue(name) {
         var value = Easing[name];
-        return value === undefined ? Easing[Utils.DEFAULT_ANIMATION_EASING] : value;
+        return value === undefined ? Easing[ApertureConfiguration.DEFAULT_ANIMATION_EASING] : value;
     }
 
-    BackgroundParallax {
+    ApertureBackgroundParallax {
         id: parallaxController
 
         maxWorkspace: root.system.maxWorkspace
@@ -46,12 +46,12 @@ Item {
             // its properties without reloading unchanged image/video sources.
             model: root.wallpaper.layers.length
 
-            delegate: BackgroundLayer {
+            delegate: ApertureBackgroundLayer {
                 required property int index
 
                 // Do not name this property `layer`: Item already exposes a
                 // final grouped property named `layer` for Qt Quick layering.
-                readonly property var layerConfig: root.wallpaper.layers[index] || Utils.defaultLayerConfig()
+                readonly property var layerConfig: root.wallpaper.layers[index] || ApertureConfiguration.defaultLayerConfig()
 
                 path: layerConfig.path
                 fit: layerConfig.fit

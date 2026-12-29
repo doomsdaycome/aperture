@@ -1,5 +1,5 @@
 {
-    "$schema": "./config.schema.json",
+    "$schema": "./ApertureConfigurationSchema.json",
     "wallpaper": {
         "path": "~/Videos/Wallpapers/爱弥斯雨天窗外-预合成 6-0000647.mp4",
         "fit": "cover",

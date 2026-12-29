@@ -5,7 +5,7 @@ import qs.Common
 import qs.Widgets
 import qs.DCommon.Widgets
 import qs.Modules.Plugins
-import "modules/utils/UtilsBackground.js" as Utils
+import "modules/ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * Native DMS settings page for Aperture.
@@ -19,7 +19,7 @@ PluginSettings {
 
     pluginId: "aperture"
 
-    property int layerCount: Utils.DEFAULT_LAYER_COUNT
+    property int layerCount: ApertureConfiguration.DEFAULT_LAYER_COUNT
     property var validationErrors: []
 
     readonly property var fitOptions: [
@@ -33,8 +33,8 @@ PluginSettings {
 
     readonly property var easingOptions: {
         var options = [];
-        for (var i = 0; i < Utils.VALID_EASINGS.length; ++i) {
-            var name = Utils.VALID_EASINGS[i];
+        for (var i = 0; i < ApertureConfiguration.VALID_EASINGS.length; ++i) {
+            var name = ApertureConfiguration.VALID_EASINGS[i];
             var label = name.replace(/([a-z])([A-Z])/g, "$1 $2");
             options.push({ label: label, value: name });
         }
@@ -43,9 +43,9 @@ PluginSettings {
 
     readonly property var layerFieldDefaults: ({
         path: "",
-        fit: Utils.DEFAULT_FIT,
+        fit: ApertureConfiguration.DEFAULT_FIT,
         scale: 100,
-        parallax: Utils.DEFAULT_PARALLAX,
+        parallax: ApertureConfiguration.DEFAULT_PARALLAX,
         offsetX: "0",
         offsetY: "0",
         loop: true,
@@ -62,20 +62,20 @@ PluginSettings {
     function loadLayerCount() {
         if (!root.pluginService)
             return;
-        var value = Number(root.loadValue("layerCount", Utils.DEFAULT_LAYER_COUNT));
+        var value = Number(root.loadValue("layerCount", ApertureConfiguration.DEFAULT_LAYER_COUNT));
         if (!isFinite(value) || value < 1)
-            value = Utils.DEFAULT_LAYER_COUNT;
+            value = ApertureConfiguration.DEFAULT_LAYER_COUNT;
         root.layerCount = Math.floor(value);
     }
 
     function snapshotData() {
         var data = {
             layerCount: root.layerCount,
-            maxWorkspace: root.loadValue("maxWorkspace", Utils.DEFAULT_MAX_WORKSPACE),
-            maxWorkspaceGroup: root.loadValue("maxWorkspaceGroup", Utils.DEFAULT_MAX_WORKSPACE_GROUP),
+            maxWorkspace: root.loadValue("maxWorkspace", ApertureConfiguration.DEFAULT_MAX_WORKSPACE),
+            maxWorkspaceGroup: root.loadValue("maxWorkspaceGroup", ApertureConfiguration.DEFAULT_MAX_WORKSPACE_GROUP),
             animated: root.loadValue("animated", true),
-            animationDuration: root.loadValue("animationDuration", Utils.DEFAULT_ANIMATION_DURATION),
-            animationEasing: root.loadValue("animationEasing", Utils.DEFAULT_ANIMATION_EASING)
+            animationDuration: root.loadValue("animationDuration", ApertureConfiguration.DEFAULT_ANIMATION_DURATION),
+            animationEasing: root.loadValue("animationEasing", ApertureConfiguration.DEFAULT_ANIMATION_EASING)
         };
 
         for (var i = 0; i < root.layerCount; ++i) {
@@ -90,7 +90,7 @@ PluginSettings {
     function refreshValidation() {
         if (!root.pluginService)
             return;
-        root.validationErrors = Utils.settingsToConfig(root.snapshotData()).errors;
+        root.validationErrors = ApertureConfiguration.settingsToConfig(root.snapshotData()).errors;
     }
 
     function saveRawSetting(key, value) {
@@ -221,7 +221,7 @@ PluginSettings {
                     label: "Fit"
                     description: "How the media is fitted into the screen before scale is applied."
                     options: root.fitOptions
-                    defaultValue: Utils.DEFAULT_FIT
+                    defaultValue: ApertureConfiguration.DEFAULT_FIT
                 }
 
                 SliderSetting {
@@ -238,7 +238,7 @@ PluginSettings {
                     settingKey: "layer_" + layerEditor.layerIndex + "_parallax"
                     label: "Parallax"
                     description: "Move this layer with workspace changes using its rendered overflow."
-                    defaultValue: Utils.DEFAULT_PARALLAX
+                    defaultValue: ApertureConfiguration.DEFAULT_PARALLAX
                 }
 
                 StringSetting {
@@ -302,7 +302,7 @@ PluginSettings {
         settingKey: "maxWorkspace"
         label: "Horizontal Workspaces per Row"
         description: "Hyprland workspace grid width used for horizontal parallax. Set to 1 to disable horizontal movement."
-        defaultValue: Utils.DEFAULT_MAX_WORKSPACE
+        defaultValue: ApertureConfiguration.DEFAULT_MAX_WORKSPACE
         minimum: 1
         maximum: 100
         unit: " cols"
@@ -312,7 +312,7 @@ PluginSettings {
         settingKey: "maxWorkspaceGroup"
         label: "Workspace Rows"
         description: "Number of vertical workspace groups. Set to 1 to disable vertical movement."
-        defaultValue: Utils.DEFAULT_MAX_WORKSPACE_GROUP
+        defaultValue: ApertureConfiguration.DEFAULT_MAX_WORKSPACE_GROUP
         minimum: 1
         maximum: 100
         unit: " rows"
@@ -329,7 +329,7 @@ PluginSettings {
         settingKey: "animationDuration"
         label: "Animation Duration"
         description: "Parallax transition duration in milliseconds."
-        defaultValue: Utils.DEFAULT_ANIMATION_DURATION
+        defaultValue: ApertureConfiguration.DEFAULT_ANIMATION_DURATION
         minimum: 0
         maximum: 10000
         unit: " ms"
@@ -340,7 +340,7 @@ PluginSettings {
         label: "Animation Easing"
         description: "Easing curve used for parallax transitions."
         options: root.easingOptions
-        defaultValue: Utils.DEFAULT_ANIMATION_EASING
+        defaultValue: ApertureConfiguration.DEFAULT_ANIMATION_EASING
     }
 
     StyledText {

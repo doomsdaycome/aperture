@@ -4,7 +4,7 @@
  * Stateless helpers shared by the background components.
  *
  * Keep this file free of QML state and imports so it can be tested with the
- * Qt QML runtime (see tests/test_utils.qml at the repository root).
+ * Qt QML runtime (see tests/ApertureConfigurationTests.qml at the repository root).
  */
 
 var DEFAULT_MAX_WORKSPACE = 10;

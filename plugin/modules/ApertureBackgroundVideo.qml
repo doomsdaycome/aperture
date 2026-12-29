@@ -9,7 +9,7 @@ import Quickshell
  * the viewport with a fixed crop mode, so every fit mode, scale, parallax and
  * offset works the same way as for static image layers.
  */
-BackgroundSurface {
+ApertureBackgroundSurface {
     id: root
 
     property bool loop: true

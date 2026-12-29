@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import "utils/UtilsBackground.js" as Utils
+import "ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * Tracks the active Hyprland workspace and exposes normalized parallax
@@ -21,10 +21,10 @@ Item {
 
     default property alias content: container.data
 
-    property int maxWorkspace: Utils.DEFAULT_MAX_WORKSPACE
-    property int maxWorkspaceGroup: Utils.DEFAULT_MAX_WORKSPACE_GROUP
+    property int maxWorkspace: ApertureConfiguration.DEFAULT_MAX_WORKSPACE
+    property int maxWorkspaceGroup: ApertureConfiguration.DEFAULT_MAX_WORKSPACE_GROUP
     property bool animated: true
-    property int animationDuration: Utils.DEFAULT_ANIMATION_DURATION
+    property int animationDuration: ApertureConfiguration.DEFAULT_ANIMATION_DURATION
     property int animationEasing: Easing.OutCubic
 
     anchors.fill: parent
@@ -36,22 +36,22 @@ Item {
     property int workspaceId: 1
     property bool initialized: false
 
-    readonly property int effectiveMaxWorkspace: Utils.integerAtLeast(
-        maxWorkspace, 1, Utils.DEFAULT_MAX_WORKSPACE)
-    readonly property int effectiveMaxWorkspaceGroup: Utils.integerAtLeast(
-        maxWorkspaceGroup, 1, Utils.DEFAULT_MAX_WORKSPACE_GROUP)
-    readonly property int effectiveAnimationDuration: Utils.integerAtLeast(
-        animationDuration, 0, Utils.DEFAULT_ANIMATION_DURATION)
+    readonly property int effectiveMaxWorkspace: ApertureConfiguration.integerAtLeast(
+        maxWorkspace, 1, ApertureConfiguration.DEFAULT_MAX_WORKSPACE)
+    readonly property int effectiveMaxWorkspaceGroup: ApertureConfiguration.integerAtLeast(
+        maxWorkspaceGroup, 1, ApertureConfiguration.DEFAULT_MAX_WORKSPACE_GROUP)
+    readonly property int effectiveAnimationDuration: ApertureConfiguration.integerAtLeast(
+        animationDuration, 0, ApertureConfiguration.DEFAULT_ANIMATION_DURATION)
 
-    readonly property var workspaceCoordinates: Utils.workspaceCoordinates(
+    readonly property var workspaceCoordinates: ApertureConfiguration.workspaceCoordinates(
         workspaceId, effectiveMaxWorkspace, effectiveMaxWorkspaceGroup)
     readonly property int horizontalIndex: workspaceCoordinates.horizontal
     readonly property int verticalIndex: workspaceCoordinates.vertical
 
     // 0 = first workspace, 1 = last workspace, 0.5 = centered (single step).
-    property real horizontalProgress: Utils.workspaceProgress(
+    property real horizontalProgress: ApertureConfiguration.workspaceProgress(
         horizontalIndex, effectiveMaxWorkspace)
-    property real verticalProgress: Utils.workspaceProgress(
+    property real verticalProgress: ApertureConfiguration.workspaceProgress(
         verticalIndex, effectiveMaxWorkspaceGroup)
 
     Behavior on horizontalProgress {

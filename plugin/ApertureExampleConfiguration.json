@@ -1,5 +1,5 @@
 {
-    "$schema": "./config.schema.json",
+    "$schema": "./ApertureConfigurationSchema.json",
     "wallpaper": {
         "layers": [
             {

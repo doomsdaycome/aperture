@@ -6,7 +6,7 @@ import QtQuick
  * The image is positioned and sized from the shared surface geometry so fit,
  * scale, parallax and offset behave identically to video layers.
  */
-BackgroundSurface {
+ApertureBackgroundSurface {
     id: root
 
     sourceWidth: image.implicitWidth

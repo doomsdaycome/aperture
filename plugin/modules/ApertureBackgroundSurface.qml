@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import "utils/UtilsBackground.js" as Utils
+import "ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * Shared rendering surface for image and video wallpapers.
@@ -21,11 +21,11 @@ Item {
     id: root
 
     property string path: ""
-    property string fit: Utils.DEFAULT_FIT
+    property string fit: ApertureConfiguration.DEFAULT_FIT
     // Named layerScale because Item already exposes a `scale` transform.
-    property real layerScale: Utils.DEFAULT_SCALE
-    property bool parallax: Utils.DEFAULT_PARALLAX
-    property var offset: Utils.defaultOffset()
+    property real layerScale: ApertureConfiguration.DEFAULT_SCALE
+    property bool parallax: ApertureConfiguration.DEFAULT_PARALLAX
+    property var offset: ApertureConfiguration.defaultOffset()
 
     // Normalized workspace progress along each axis (0 = first workspace,
     // 1 = last workspace, 0.5 = centered).
@@ -35,13 +35,13 @@ Item {
     property real sourceWidth: 0
     property real sourceHeight: 0
 
-    readonly property string baseDirectory: Utils.pathFromUrl(Qt.resolvedUrl(".."))
-    readonly property string effectiveFit: Utils.normalizeFit(fit)
-    readonly property url resolvedSource: Utils.sourceUrl(
+    readonly property string baseDirectory: ApertureConfiguration.pathFromUrl(Qt.resolvedUrl(".."))
+    readonly property string effectiveFit: ApertureConfiguration.normalizeFit(fit)
+    readonly property url resolvedSource: ApertureConfiguration.sourceUrl(
         path, Quickshell.env("HOME"), baseDirectory)
 
     // Single geometry evaluation for fitting and layer scaling.
-    readonly property var rendered: Utils.renderedDimensions(
+    readonly property var rendered: ApertureConfiguration.renderedDimensions(
         effectiveFit, sourceWidth, sourceHeight, width, height, layerScale)
     readonly property real effectiveScale: rendered.scale
     readonly property real contentScale: rendered.contentScale
@@ -52,21 +52,21 @@ Item {
     readonly property real contentWidth: rendered.width
     readonly property real contentHeight: rendered.height
 
-    readonly property real horizontalOverflow: Utils.availableMovement(contentWidth, width)
-    readonly property real verticalOverflow: Utils.availableMovement(contentHeight, height)
+    readonly property real horizontalOverflow: ApertureConfiguration.availableMovement(contentWidth, width)
+    readonly property real verticalOverflow: ApertureConfiguration.availableMovement(contentHeight, height)
 
     readonly property real parallaxOffsetX: parallax
-        ? Utils.parallaxShift(horizontalProgress, horizontalOverflow)
+        ? ApertureConfiguration.parallaxShift(horizontalProgress, horizontalOverflow)
         : 0
     readonly property real parallaxOffsetY: parallax
-        ? Utils.parallaxShift(verticalProgress, verticalOverflow)
+        ? ApertureConfiguration.parallaxShift(verticalProgress, verticalOverflow)
         : 0
 
-    readonly property real offsetX: Utils.offsetComponent(offset, "x")
-    readonly property real offsetY: Utils.offsetComponent(offset, "y")
+    readonly property real offsetX: ApertureConfiguration.offsetComponent(offset, "x")
+    readonly property real offsetY: ApertureConfiguration.offsetComponent(offset, "y")
 
-    readonly property real centeredX: Utils.centeredPosition(contentWidth, width)
-    readonly property real centeredY: Utils.centeredPosition(contentHeight, height)
+    readonly property real centeredX: ApertureConfiguration.centeredPosition(contentWidth, width)
+    readonly property real centeredY: ApertureConfiguration.centeredPosition(contentHeight, height)
 
     // Final top-left position of the rendered image in viewport pixels.
     readonly property real contentX: centeredX + parallaxOffsetX + offsetX

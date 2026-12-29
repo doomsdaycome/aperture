@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Aperture background configuration",
-    "description": "Configuration for the Aperture wallpaper background. Copy config.example.json to config.json and edit the copy. Every property is optional; omitted properties use the documented default.",
+    "description": "Configuration for the Aperture wallpaper background. Copy ApertureExampleConfiguration.json to ApertureLegacyConfiguration.json and edit the copy. Every property is optional; omitted properties use the documented default.",
     "type": "object",
     "additionalProperties": false,
     "$defs": {
