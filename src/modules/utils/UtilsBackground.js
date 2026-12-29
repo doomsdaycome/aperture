@@ -3,8 +3,8 @@
 /*
  * Stateless helpers shared by the background components.
  *
- * Keep this file free of QML state and imports so it can be unit tested with
- * qmltestrunner (see tests/test_wallpaper_utils.qml and tests/test_config.qml).
+ * Keep this file free of QML state and imports so it can be tested with the
+ * Qt QML runtime (see tests/test_utils.qml at the repository root).
  */
 
 var DEFAULT_MAX_WORKSPACE = 10;
@@ -19,6 +19,9 @@ var MAX_WORKSPACE = 100;
 var MAX_WORKSPACE_GROUP = 100;
 var MAX_ANIMATION_DURATION = 60000;
 var MAX_SCALE = 10;
+var DEFAULT_LAYER_COUNT = 1;
+var SCALE_PERCENT_MIN = 100;
+var SCALE_PERCENT_MAX = 1000;
 
 var VALID_FITS = ["cover", "contain", "fit_width", "fit_height", "original", "stretch"];
 var VIDEO_EXTENSIONS = [
@@ -85,6 +88,165 @@ function defaultConfig() {
     };
 }
 
+function defaultSettings() {
+    var config = defaultConfig();
+    return configToSettings(config);
+}
+
+/*
+ * Converts the flat plugin-data keys used by the DMS settings UI into the
+ * canonical configuration shape. Percent-based scale keys are converted to
+ * the 1..10 scale used by the renderer. Invalid values are passed through to
+ * normalizeConfig so they are reported and replaced by defaults in one place.
+ */
+function settingsToConfig(data) {
+    var errors = [];
+    var source = isPlainObject(data) ? data : {};
+    var countValue = source.layerCount === undefined ? DEFAULT_LAYER_COUNT : source.layerCount;
+    var count = countValue;
+
+    if (typeof count === "string" && count.trim() !== "") {
+        var parsedCount = Number(count);
+        count = isFinite(parsedCount) ? parsedCount : count;
+    }
+
+    if (typeof count !== "number" || !isFinite(count) || Math.floor(count) !== count || count < 1) {
+        errors.push("\"layerCount\" must be a whole number of at least 1; using the default value.");
+        count = DEFAULT_LAYER_COUNT;
+    }
+
+    var layers = [];
+
+    for (var i = 0; i < count; ++i) {
+        var prefix = "layer_" + i + "_";
+        var scaleValue = source[prefix + "scale"];
+
+        layers.push({
+            path: source[prefix + "path"] !== undefined ? source[prefix + "path"] : "",
+            fit: source[prefix + "fit"] !== undefined ? source[prefix + "fit"] : DEFAULT_FIT,
+            scale: scaleValue === undefined ? DEFAULT_SCALE : scalePercentToScale(scaleValue),
+            parallax: source[prefix + "parallax"] !== undefined
+                ? source[prefix + "parallax"] : DEFAULT_PARALLAX,
+            offset: {
+                x: scaleOffsetValue(source[prefix + "offsetX"]),
+                y: scaleOffsetValue(source[prefix + "offsetY"])
+            },
+            loop: source[prefix + "loop"] !== undefined ? source[prefix + "loop"] : true,
+            active: source[prefix + "active"] !== undefined ? source[prefix + "active"] : true
+        });
+    }
+
+    var raw = {
+        wallpaper: {
+            layers: layers
+        },
+        system: {
+            maxWorkspace: source.maxWorkspace !== undefined
+                ? source.maxWorkspace : DEFAULT_MAX_WORKSPACE,
+            maxWorkspaceGroup: source.maxWorkspaceGroup !== undefined
+                ? source.maxWorkspaceGroup : DEFAULT_MAX_WORKSPACE_GROUP,
+            animated: source.animated !== undefined ? source.animated : true,
+            animationDuration: source.animationDuration !== undefined
+                ? source.animationDuration : DEFAULT_ANIMATION_DURATION,
+            animationEasing: source.animationEasing !== undefined
+                ? source.animationEasing : DEFAULT_ANIMATION_EASING
+        }
+    };
+
+    return {
+        config: normalizeConfig(raw, errors),
+        errors: errors
+    };
+}
+
+/*
+ * Flattens a validated configuration into plugin-data keys. Layer scale is
+ * stored as an integer percentage (100 = 1.0x) so the DMS SliderSetting can
+ * edit fractional scales without losing the decimal value.
+ */
+function configToSettings(config) {
+    var normalized = normalizeConfig(config, []);
+    var layers = normalized.wallpaper.layers;
+    var result = {
+        layerCount: layers.length,
+        maxWorkspace: normalized.system.maxWorkspace,
+        maxWorkspaceGroup: normalized.system.maxWorkspaceGroup,
+        animated: normalized.system.animated,
+        animationDuration: normalized.system.animationDuration,
+        animationEasing: normalized.system.animationEasing
+    };
+
+    for (var i = 0; i < layers.length; ++i) {
+        var layer = layers[i];
+        var prefix = "layer_" + i + "_";
+
+        result[prefix + "path"] = layer.path;
+        result[prefix + "fit"] = layer.fit;
+        result[prefix + "scale"] = scaleToPercent(layer.scale);
+        result[prefix + "parallax"] = layer.parallax;
+        result[prefix + "offsetX"] = String(layer.offset.x);
+        result[prefix + "offsetY"] = String(layer.offset.y);
+        result[prefix + "loop"] = layer.loop;
+        result[prefix + "active"] = layer.active;
+    }
+
+    return result;
+}
+
+function scalePercentToScale(value) {
+    if (typeof value === "number")
+        return isFinite(value) ? value / 100 : value;
+
+    if (typeof value === "string") {
+        var text = value.trim();
+        if (text === "")
+            return DEFAULT_SCALE;
+
+        var number = Number(text);
+        return isFinite(number) ? number / 100 : value;
+    }
+
+    return value;
+}
+
+function scaleToPercent(scale) {
+    var value = effectiveScale(scale);
+    var percent = Math.round(value * 100);
+    return Math.max(SCALE_PERCENT_MIN, Math.min(SCALE_PERCENT_MAX, percent));
+}
+
+function scaleOffsetValue(value) {
+    if (value === undefined || value === null)
+        return 0;
+
+    if (typeof value === "string") {
+        var text = value.trim();
+        if (text === "")
+            return 0;
+
+        var number = Number(text);
+        if (isFinite(number))
+            return number;
+
+        return value;
+    }
+
+    return value;
+}
+
+function hasWallpaperPath(config) {
+    if (!config || !isPlainObject(config.wallpaper) || !Array.isArray(config.wallpaper.layers))
+        return false;
+
+    for (var i = 0; i < config.wallpaper.layers.length; ++i) {
+        var path = config.wallpaper.layers[i] && config.wallpaper.layers[i].path;
+        if (typeof path === "string" && path.length > 0)
+            return true;
+    }
+
+    return false;
+}
+
 function isPlainObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -109,6 +271,9 @@ function parseConfig(text) {
         return result;
 
     var source = String(text);
+    if (source.charCodeAt(0) === 0xFEFF)
+        source = source.slice(1);
+
     if (source.trim().length === 0)
         return result;
 

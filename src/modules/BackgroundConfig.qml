@@ -1,0 +1,69 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import "utils/UtilsBackground.js" as Utils
+
+/*
+ * Renders one validated configuration for a single screen.
+ *
+ * The daemon component loads configuration from DMS plugin data (including a
+ * one-time import of the legacy config.json file), validates it with
+ * UtilsBackground.js, and passes the result here. This component is recreated
+ * per screen by Background.qml and contains no file IO of its own.
+ */
+Item {
+    id: root
+
+    anchors.fill: parent
+
+    property var configuration: Utils.defaultConfig()
+
+    readonly property var wallpaper: configuration.wallpaper
+    readonly property var system: configuration.system
+    readonly property int animationEasing: easingValue(system.animationEasing)
+
+    function easingValue(name) {
+        var value = Easing[name];
+        return value === undefined ? Easing[Utils.DEFAULT_ANIMATION_EASING] : value;
+    }
+
+    BackgroundParallax {
+        id: parallaxController
+
+        maxWorkspace: root.system.maxWorkspace
+        maxWorkspaceGroup: root.system.maxWorkspaceGroup
+        animated: root.system.animated
+        animationDuration: root.system.animationDuration
+        animationEasing: root.animationEasing
+
+        Repeater {
+            // Layers are listed from background to foreground. Later
+            // delegates are declared later and therefore paint on top.
+            //
+            // The model is the layer count so delegates survive configuration
+            // updates (for example while dragging a DMS settings slider). Each
+            // delegate reads its layer object through a binding, which updates
+            // its properties without reloading unchanged image/video sources.
+            model: root.wallpaper.layers.length
+
+            delegate: BackgroundLayer {
+                required property int index
+
+                // Do not name this property `layer`: Item already exposes a
+                // final grouped property named `layer` for Qt Quick layering.
+                readonly property var layerConfig: root.wallpaper.layers[index] || Utils.defaultLayerConfig()
+
+                path: layerConfig.path
+                fit: layerConfig.fit
+                layerScale: layerConfig.scale
+                parallax: layerConfig.parallax
+                offset: layerConfig.offset
+                loop: layerConfig.loop
+                active: layerConfig.active
+                horizontalProgress: parallaxController.horizontalProgress
+                verticalProgress: parallaxController.verticalProgress
+                z: index
+            }
+        }
+    }
+}

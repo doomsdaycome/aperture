@@ -22,13 +22,18 @@ BackgroundSurface {
     sourceHeight: video.sourceRect.height
 
     onShouldPlayChanged: syncPlayback()
+    onResolvedSourceChanged: Qt.callLater(syncPlayback)
     Component.onCompleted: syncPlayback()
 
     function syncPlayback() {
-        if (shouldPlay)
-            player.play();
-        else
+        if (shouldPlay) {
+            // play() is a no-op while already playing and resumes after a
+            // source change or a stop caused by a temporary error.
+            if (player.playbackState !== MediaPlayer.PlayingState)
+                player.play();
+        } else if (player.playbackState === MediaPlayer.PlayingState) {
             player.pause();
+        }
     }
 
     MediaPlayer {

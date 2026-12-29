@@ -1,0 +1,23 @@
+{
+    "id": "aperture",
+    "name": "Aperture",
+    "description": "Multi-layer static and video wallpaper engine with workspace parallax",
+    "version": "1.0.0",
+    "author": "Jacob Kolinski",
+    "type": "daemon",
+    "capabilities": [
+        "wallpaper",
+        "video-wallpaper",
+        "workspace-parallax",
+        "background"
+    ],
+    "component": "./ApertureDaemon.qml",
+    "icon": "wallpaper",
+    "settings": "./ApertureSettings.qml",
+    "requires_dms": ">=2.2.0",
+    "dependencies": [],
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}

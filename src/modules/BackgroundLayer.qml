@@ -32,6 +32,13 @@ Item {
         anchors.fill: parent
         active: root.path.length > 0
         sourceComponent: root.isVideo ? videoComponent : imageComponent
+
+        onStatusChanged: {
+            if (status === Loader.Error) {
+                console.warn("[aperture] failed to load " + (root.isVideo ? "video" : "image")
+                    + " layer renderer: " + root.path);
+            }
+        }
     }
 
     Component {
