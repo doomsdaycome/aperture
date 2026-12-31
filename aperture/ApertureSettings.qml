@@ -5,7 +5,8 @@ import qs.Common
 import qs.Widgets
 import qs.DCommon.Widgets
 import qs.Modules.Plugins
-import "modules/ApertureConfiguration.js" as ApertureConfiguration
+import "modules/common/ApertureConfiguration.js" as ApertureConfiguration
+import "modules/common/ApertureGpu.js" as ApertureGpu
 
 /*
  * Native DMS settings page for Aperture.
@@ -23,12 +24,18 @@ PluginSettings {
     property var validationErrors: []
 
     readonly property var fitOptions: [
-        { label: "Cover (fill, crop edges)", value: "cover" },
-        { label: "Contain (fit fully)", value: "contain" },
+        { label: "Cover", value: "cover" },
+        { label: "Contain", value: "contain" },
         { label: "Fit Width", value: "fit_width" },
         { label: "Fit Height", value: "fit_height" },
         { label: "Original Size", value: "original" },
-        { label: "Stretch (distort)", value: "stretch" }
+        { label: "Stretch", value: "stretch" }
+    ]
+
+    readonly property var gpuOptions: [
+        { label: "Automatic", value: "auto" },
+        { label: "Primary GPU", value: "primary" },
+        { label: "Secondary GPU", value: "secondary" }
     ]
 
     readonly property var easingOptions: {
@@ -144,7 +151,7 @@ PluginSettings {
 
     StyledText {
         width: parent.width
-        text: "Multi-layer image and video wallpapers with workspace parallax. Layers are drawn from first (background) to last (foreground)."
+        text: "Layered image and video wallpapers with workspace parallax."
         font.pixelSize: Theme.fontSizeSmall
         color: Theme.surfaceVariantText
         wrapMode: Text.WordWrap
@@ -154,11 +161,27 @@ PluginSettings {
         width: parent.width
         visible: root.validationErrors.length > 0
         text: root.validationErrors.length > 0
-            ? "Configuration warnings (invalid values fall back to defaults):\n• " + root.validationErrors.join("\n• ")
+            ? "Invalid settings were reset to defaults:\n• " + root.validationErrors.join("\n• ")
             : ""
         font.pixelSize: Theme.fontSizeSmall
         color: Theme.error
         wrapMode: Text.WordWrap
+    }
+
+    StyledText {
+        width: parent.width
+        text: "Graphics"
+        font.pixelSize: Theme.fontSizeMedium
+        font.weight: Theme.fontWeightMedium
+        color: Theme.surfaceText
+    }
+
+    SelectionSetting {
+        settingKey: "gpuPreference"
+        label: "Wallpaper GPU"
+        description: "Automatic uses the same GPU as DMS. Primary is usually the integrated GPU; Secondary is usually the dedicated GPU."
+        options: root.gpuOptions
+        defaultValue: ApertureGpu.DEFAULT_GPU_PREFERENCE
     }
 
     StyledText {
@@ -211,7 +234,7 @@ PluginSettings {
                 StringSetting {
                     settingKey: "layer_" + layerEditor.layerIndex + "_path"
                     label: "Image or Video Path"
-                    description: "Absolute path, ~ path, file:// URL, or a path relative to the plugin directory. Leave empty to skip this layer."
+                    description: "File path or URL. Leave empty to skip this layer."
                     placeholder: "~/Pictures/wallpaper.jpg"
                     defaultValue: ""
                 }
@@ -219,7 +242,7 @@ PluginSettings {
                 SelectionSetting {
                     settingKey: "layer_" + layerEditor.layerIndex + "_fit"
                     label: "Fit"
-                    description: "How the media is fitted into the screen before scale is applied."
+                    description: "How the media fits the screen."
                     options: root.fitOptions
                     defaultValue: ApertureConfiguration.DEFAULT_FIT
                 }
@@ -227,7 +250,7 @@ PluginSettings {
                 SliderSetting {
                     settingKey: "layer_" + layerEditor.layerIndex + "_scale"
                     label: "Scale"
-                    description: "Image scale percentage. 100% = 1.0x; values above 100% add overflow for parallax and are clamped to 1000%."
+                    description: "Layer size; values above 100% allow more parallax movement."
                     defaultValue: 100
                     minimum: 100
                     maximum: 1000
@@ -237,14 +260,14 @@ PluginSettings {
                 ToggleSetting {
                     settingKey: "layer_" + layerEditor.layerIndex + "_parallax"
                     label: "Parallax"
-                    description: "Move this layer with workspace changes using its rendered overflow."
+                    description: "Move this layer with workspace changes."
                     defaultValue: ApertureConfiguration.DEFAULT_PARALLAX
                 }
 
                 StringSetting {
                     settingKey: "layer_" + layerEditor.layerIndex + "_offsetX"
                     label: "Horizontal Offset (px)"
-                    description: "Final horizontal translation in viewport pixels. Negative values move left."
+                    description: "Shift left or right."
                     placeholder: "0"
                     defaultValue: "0"
                 }
@@ -252,7 +275,7 @@ PluginSettings {
                 StringSetting {
                     settingKey: "layer_" + layerEditor.layerIndex + "_offsetY"
                     label: "Vertical Offset (px)"
-                    description: "Final vertical translation in viewport pixels. Negative values move up."
+                    description: "Shift up or down."
                     placeholder: "0"
                     defaultValue: "0"
                 }
@@ -260,14 +283,14 @@ PluginSettings {
                 ToggleSetting {
                     settingKey: "layer_" + layerEditor.layerIndex + "_loop"
                     label: "Loop Video"
-                    description: "Restart a video layer continuously."
+                    description: "Repeat video playback."
                     defaultValue: true
                 }
 
                 ToggleSetting {
                     settingKey: "layer_" + layerEditor.layerIndex + "_active"
                     label: "Play Video"
-                    description: "Allow a video layer to play; disable to keep it paused."
+                    description: "Play the video. Turn off to keep it paused."
                     defaultValue: true
                 }
 
@@ -300,8 +323,8 @@ PluginSettings {
 
     SliderSetting {
         settingKey: "maxWorkspace"
-        label: "Horizontal Workspaces per Row"
-        description: "Hyprland workspace grid width used for horizontal parallax. Set to 1 to disable horizontal movement."
+        label: "Workspaces per Row"
+        description: "Workspaces across each row. 1 disables horizontal movement."
         defaultValue: ApertureConfiguration.DEFAULT_MAX_WORKSPACE
         minimum: 1
         maximum: 100
@@ -311,7 +334,7 @@ PluginSettings {
     SliderSetting {
         settingKey: "maxWorkspaceGroup"
         label: "Workspace Rows"
-        description: "Number of vertical workspace groups. Set to 1 to disable vertical movement."
+        description: "Rows of workspaces. 1 disables vertical movement."
         defaultValue: ApertureConfiguration.DEFAULT_MAX_WORKSPACE_GROUP
         minimum: 1
         maximum: 100
@@ -321,14 +344,14 @@ PluginSettings {
     ToggleSetting {
         settingKey: "animated"
         label: "Animate Parallax"
-        description: "Animate layers between workspace positions instead of jumping."
+        description: "Animate changes between workspaces."
         defaultValue: true
     }
 
     SliderSetting {
         settingKey: "animationDuration"
         label: "Animation Duration"
-        description: "Parallax transition duration in milliseconds."
+        description: "Transition length."
         defaultValue: ApertureConfiguration.DEFAULT_ANIMATION_DURATION
         minimum: 0
         maximum: 10000
@@ -338,16 +361,8 @@ PluginSettings {
     SelectionSetting {
         settingKey: "animationEasing"
         label: "Animation Easing"
-        description: "Easing curve used for parallax transitions."
+        description: "Transition curve."
         options: root.easingOptions
         defaultValue: ApertureConfiguration.DEFAULT_ANIMATION_EASING
-    }
-
-    StyledText {
-        width: parent.width
-        text: "Parallax requires Hyprland workspace data. Aperture draws behind regular windows and desktop widgets. Leave the DMS wallpaper at a plain dark color or an unused image so the surfaces do not compete visually. Changes apply automatically after a short debounce."
-        font.pixelSize: Theme.fontSizeSmall
-        color: Theme.surfaceVariantText
-        wrapMode: Text.WordWrap
     }
 }

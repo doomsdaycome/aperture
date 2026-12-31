@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "ApertureConfiguration.js" as ApertureConfiguration
+import "common/ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * Renders one wallpaper layer.

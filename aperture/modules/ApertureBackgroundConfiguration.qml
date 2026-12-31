@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "ApertureConfiguration.js" as ApertureConfiguration
+import "common/ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * Renders one validated configuration for a single screen.
@@ -21,6 +21,16 @@ Item {
     readonly property var wallpaper: configuration.wallpaper
     readonly property var system: configuration.system
     readonly property int animationEasing: easingValue(system.animationEasing)
+    readonly property bool parallaxActive: {
+        if (system.maxWorkspace <= 1 && system.maxWorkspaceGroup <= 1)
+            return false;
+        var layers = wallpaper && wallpaper.layers ? wallpaper.layers : [];
+        for (var i = 0; i < layers.length; ++i) {
+            if (layers[i] && layers[i].path && layers[i].parallax)
+                return true;
+        }
+        return false;
+    }
 
     function easingValue(name) {
         var value = Easing[name];
@@ -30,6 +40,7 @@ Item {
     ApertureBackgroundParallax {
         id: parallaxController
 
+        active: root.parallaxActive
         maxWorkspace: root.system.maxWorkspace
         maxWorkspaceGroup: root.system.maxWorkspaceGroup
         animated: root.system.animated

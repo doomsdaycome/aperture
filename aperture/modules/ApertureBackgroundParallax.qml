@@ -1,7 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import "ApertureConfiguration.js" as ApertureConfiguration
+import "common/ApertureConfiguration.js" as ApertureConfiguration
+import "common/ApertureGeometry.js" as ApertureGeometry
 
 /*
  * Tracks the active Hyprland workspace and exposes normalized parallax
@@ -21,6 +22,7 @@ Item {
 
     default property alias content: container.data
 
+    property bool active: true
     property int maxWorkspace: ApertureConfiguration.DEFAULT_MAX_WORKSPACE
     property int maxWorkspaceGroup: ApertureConfiguration.DEFAULT_MAX_WORKSPACE_GROUP
     property bool animated: true
@@ -30,32 +32,32 @@ Item {
     anchors.fill: parent
     clip: true
 
-    readonly property var monitor: QsWindow.window ? Hyprland.monitorFor(QsWindow.window.screen) : null
+    readonly property var monitor: active && QsWindow.window ? Hyprland.monitorFor(QsWindow.window.screen) : null
     readonly property int currentWorkspaceId: monitor?.activeWorkspace?.id ?? 0
 
     property int workspaceId: 1
     property bool initialized: false
 
-    readonly property int effectiveMaxWorkspace: ApertureConfiguration.integerAtLeast(
+    readonly property int effectiveMaxWorkspace: ApertureGeometry.integerAtLeast(
         maxWorkspace, 1, ApertureConfiguration.DEFAULT_MAX_WORKSPACE)
-    readonly property int effectiveMaxWorkspaceGroup: ApertureConfiguration.integerAtLeast(
+    readonly property int effectiveMaxWorkspaceGroup: ApertureGeometry.integerAtLeast(
         maxWorkspaceGroup, 1, ApertureConfiguration.DEFAULT_MAX_WORKSPACE_GROUP)
-    readonly property int effectiveAnimationDuration: ApertureConfiguration.integerAtLeast(
+    readonly property int effectiveAnimationDuration: ApertureGeometry.integerAtLeast(
         animationDuration, 0, ApertureConfiguration.DEFAULT_ANIMATION_DURATION)
 
-    readonly property var workspaceCoordinates: ApertureConfiguration.workspaceCoordinates(
+    readonly property var workspaceCoordinates: ApertureGeometry.workspaceCoordinates(
         workspaceId, effectiveMaxWorkspace, effectiveMaxWorkspaceGroup)
     readonly property int horizontalIndex: workspaceCoordinates.horizontal
     readonly property int verticalIndex: workspaceCoordinates.vertical
 
     // 0 = first workspace, 1 = last workspace, 0.5 = centered (single step).
-    property real horizontalProgress: ApertureConfiguration.workspaceProgress(
+    property real horizontalProgress: ApertureGeometry.workspaceProgress(
         horizontalIndex, effectiveMaxWorkspace)
-    property real verticalProgress: ApertureConfiguration.workspaceProgress(
+    property real verticalProgress: ApertureGeometry.workspaceProgress(
         verticalIndex, effectiveMaxWorkspaceGroup)
 
     Behavior on horizontalProgress {
-        enabled: root.initialized && root.animated
+        enabled: root.active && root.initialized && root.animated && root.effectiveAnimationDuration > 0
         NumberAnimation {
             duration: root.effectiveAnimationDuration
             easing.type: root.animationEasing
@@ -63,11 +65,19 @@ Item {
     }
 
     Behavior on verticalProgress {
-        enabled: root.initialized && root.animated
+        enabled: root.active && root.initialized && root.animated && root.effectiveAnimationDuration > 0
         NumberAnimation {
             duration: root.effectiveAnimationDuration
             easing.type: root.animationEasing
         }
+    }
+
+    onActiveChanged: {
+        initialized = false;
+        if (active)
+            updateWorkspace();
+        else
+            workspaceId = 1;
     }
 
     onMonitorChanged: {
@@ -79,7 +89,9 @@ Item {
     Component.onCompleted: updateWorkspace()
 
     function updateWorkspace() {
-        if (!monitor || currentWorkspaceId <= 0)
+        if (!active || !monitor || currentWorkspaceId <= 0)
+            return;
+        if (initialized && workspaceId === currentWorkspaceId)
             return;
 
         workspaceId = currentWorkspaceId;

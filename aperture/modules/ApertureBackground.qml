@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import "ApertureConfiguration.js" as ApertureConfiguration
+import "common/ApertureConfiguration.js" as ApertureConfiguration
 
 /*
  * Creates the full-screen background surfaces for every screen.
@@ -22,8 +22,9 @@ Scope {
     property var configuration: ApertureConfiguration.defaultConfig()
     property var screenNames: []
     property color color: "black"
+    property bool renderActive: true
 
-    readonly property bool hasContent: ApertureConfiguration.hasWallpaperPath(configuration)
+    readonly property bool hasContent: renderActive && ApertureConfiguration.hasWallpaperPath(configuration)
     readonly property var targetScreens: hasContent
         ? (screenNames.length > 0
             ? Quickshell.screens.filter(s => screenNames.includes(s.name))

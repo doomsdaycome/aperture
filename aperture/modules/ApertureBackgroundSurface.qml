@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
-import "ApertureConfiguration.js" as ApertureConfiguration
+import "common/ApertureConfiguration.js" as ApertureConfiguration
+import "common/ApertureGeometry.js" as ApertureGeometry
 
 /*
  * Shared rendering surface for image and video wallpapers.
@@ -36,12 +37,12 @@ Item {
     property real sourceHeight: 0
 
     readonly property string baseDirectory: ApertureConfiguration.pathFromUrl(Qt.resolvedUrl(".."))
-    readonly property string effectiveFit: ApertureConfiguration.normalizeFit(fit)
+    readonly property string effectiveFit: ApertureGeometry.normalizeFit(fit)
     readonly property url resolvedSource: ApertureConfiguration.sourceUrl(
         path, Quickshell.env("HOME"), baseDirectory)
 
     // Single geometry evaluation for fitting and layer scaling.
-    readonly property var rendered: ApertureConfiguration.renderedDimensions(
+    readonly property var rendered: ApertureGeometry.renderedDimensions(
         effectiveFit, sourceWidth, sourceHeight, width, height, layerScale)
     readonly property real effectiveScale: rendered.scale
     readonly property real contentScale: rendered.contentScale
@@ -52,21 +53,21 @@ Item {
     readonly property real contentWidth: rendered.width
     readonly property real contentHeight: rendered.height
 
-    readonly property real horizontalOverflow: ApertureConfiguration.availableMovement(contentWidth, width)
-    readonly property real verticalOverflow: ApertureConfiguration.availableMovement(contentHeight, height)
+    readonly property real horizontalOverflow: ApertureGeometry.availableMovement(contentWidth, width)
+    readonly property real verticalOverflow: ApertureGeometry.availableMovement(contentHeight, height)
 
     readonly property real parallaxOffsetX: parallax
-        ? ApertureConfiguration.parallaxShift(horizontalProgress, horizontalOverflow)
+        ? ApertureGeometry.parallaxShift(horizontalProgress, horizontalOverflow)
         : 0
     readonly property real parallaxOffsetY: parallax
-        ? ApertureConfiguration.parallaxShift(verticalProgress, verticalOverflow)
+        ? ApertureGeometry.parallaxShift(verticalProgress, verticalOverflow)
         : 0
 
-    readonly property real offsetX: ApertureConfiguration.offsetComponent(offset, "x")
-    readonly property real offsetY: ApertureConfiguration.offsetComponent(offset, "y")
+    readonly property real offsetX: ApertureGeometry.offsetComponent(offset, "x")
+    readonly property real offsetY: ApertureGeometry.offsetComponent(offset, "y")
 
-    readonly property real centeredX: ApertureConfiguration.centeredPosition(contentWidth, width)
-    readonly property real centeredY: ApertureConfiguration.centeredPosition(contentHeight, height)
+    readonly property real centeredX: ApertureGeometry.centeredPosition(contentWidth, width)
+    readonly property real centeredY: ApertureGeometry.centeredPosition(contentHeight, height)
 
     // Final top-left position of the rendered image in viewport pixels.
     readonly property real contentX: centeredX + parallaxOffsetX + offsetX
